@@ -299,11 +299,9 @@
         (info.mastered ? '<div class="crown-float">👑</div>' : '') +
         '<div class="top"><svg class="mushaf"><use href="#mushaf"/></svg><div>' +
         '<h3>📖 ' + Q.esc(surah.name) + '</h3><div class="meta">' + surah.ayat.length + ' آيات</div></div></div>' +
-        '<span class="status-badge ' + (info.mastered ? 'mastered">👑 أتقنت' : 'notyet">🌱 لم تتقن بعد') + '</span>' +
+        '<span class="status-badge ' + (info.mastered ? 'mastered">👑 تم الإتقان' : 'notyet">🌱 لم تتقن بعد') + '</span>' +
         '<div class="stats">' +
-        '<div class="stat"><b>' + info.attempts + '</b><span>عدد المحاولات</span></div>' +
-        '<div class="stat"><b>' + scoreText(info.last) + '</b><span>آخر نتيجة</span></div>' +
-        '<div class="stat"><b>' + scoreText(info.best) + '</b><span>أفضل نتيجة</span></div>' +
+        '<div class="stat"><b>' + info.attempts + '</b><span>عدد مرات التسميع</span></div>' +
         '</div>';
       var btn = document.createElement('button');
       btn.className = 'btn block ' + (k === 'asr' ? '' : 'lavender');
@@ -520,18 +518,20 @@
   }
 
   function renderResult(result, transcript, mastered, celebrate) {
-    var threshold = state.data.threshold;
-    $('score-ring').innerHTML = ring(result.score, mastered ? '#F2B33D' : '#2FA597');
+    // لا نعرض النسبة للطالبة: فقط تم الإتقان أو لم تتقن بعد
+    $('score-ring').innerHTML = mastered ? '' : '<div style="font-size:90px;line-height:1.6">🌱</div>';
+    $('score-ring').style.display = mastered ? 'none' : '';
     $('result-crown').classList.toggle('hidden', !mastered);
     var msg = $('result-msg');
+    var perfect = result.ayat.every(function (a) { return a.ok; });
     if (mastered) {
       msg.className = 'result-msg win';
-      msg.textContent = result.score >= threshold ? '👑 ما شاء الله! أتقنتِ ' + Q.SURAHS[state.surah].name : '👑 أنتِ متقنة لهذه السورة';
-      $('result-sub').textContent = result.score === 100 ? 'تلاوة كاملة بلا أخطاء، بارك الله فيكِ 🌟' : 'أحسنتِ! راجعي الملاحظات لتكون تلاوتك كاملة 🌟';
+      msg.textContent = '👑 تم الإتقان';
+      $('result-sub').textContent = perfect ? 'تلاوة كاملة بلا أخطاء، بارك الله فيكِ 🌟' : 'أحسنتِ! راجعي الملاحظات لتكون تلاوتك كاملة 🌟';
     } else {
       msg.className = 'result-msg try';
       msg.textContent = '🌱 لم تتقني السورة بعد';
-      $('result-sub').textContent = 'تحتاجين ' + threshold + '% أو أكثر. تدرّبي على الآيات الحمراء ثم سمّعي مرة أخرى 💪';
+      $('result-sub').textContent = 'تدرّبي على الآيات الحمراء ثم سمّعي مرة أخرى 💪';
     }
 
     $('ayah-card').classList.remove('hidden');
@@ -561,11 +561,12 @@
   }
 
   function renderTeacherResult(mastered, celebrate) {
-    $('score-ring').innerHTML = '<div style="font-size:90px;line-height:1.6">🎧</div>';
+    $('score-ring').innerHTML = mastered ? '' : '<div style="font-size:90px;line-height:1.6">🎧</div>';
+    $('score-ring').style.display = mastered ? 'none' : '';
     $('result-crown').classList.toggle('hidden', !mastered);
     var msg = $('result-msg');
     msg.className = 'result-msg ' + (mastered ? 'win' : 'try');
-    msg.textContent = mastered ? '👑 أحسنتِ! سجّلتِ ' + Q.SURAHS[state.surah].name : '✅ وصل تسجيلك';
+    msg.textContent = mastered ? '👑 تم الإتقان' : '✅ وصل تسجيلك';
     $('result-sub').textContent = 'المعلمة ستستمع لتلاوتك 🤍';
     $('ayah-card').classList.add('hidden');
     if (celebrate) confetti(); else $('confetti').innerHTML = '';
