@@ -117,7 +117,8 @@
   }
 
   function statusHtml(x) {
-    var tag = x.manual ? '<span class="manual-tag">(قرار المعلمة)</span>' : '';
+    var tag = x.manual ? '<span class="manual-tag">(قرار المعلمة)</span>'
+      : (x.pendingTeacher ? '<span class="manual-tag">(🎧 بلا تصحيح آلي — استمعي لها)</span>' : '');
     if (x.mastered) return '<span class="st m">👑 أتقنت</span>' + tag;
     if (!x.attempts) return '<span class="st z">لم تبدأ</span>' + tag;
     return '<span class="st n">🌱 لم تتقن بعد</span>' + tag;
@@ -197,9 +198,12 @@
         var errs = errorItems(a.errors);
         div.innerHTML =
           '<div class="row1"><span>المحاولة ' + (list.length - i) + ' · ' + Q.esc(Q.formatDate(a.time)) + '</span>' +
-          '<span class="score" style="color:' + (a.score >= S.data.threshold ? '#B07A00' : 'var(--teal-dark)') + '">' + a.score + '%</span></div>' +
-          '<div class="tr">ما سمعه الجهاز: ' + Q.esc(a.transcript) + '</div>' +
-          (errs.length ? '<ul>' + errs.map(function (t) { return '<li>' + Q.esc(t) + '</li>'; }).join('') + '</ul>' : '<div class="tr">✅ لا أخطاء مكتشفة</div>');
+          (a.score === null
+            ? '<span class="score" style="color:var(--lavender-dark)">🎧 للاستماع</span></div>' +
+              '<div class="tr">لم يستطع جهاز الطالبة التصحيح الآلي، فحُسبت متقنة. استمعي للتسجيل، ويمكنك تغيير حالتها من الأعلى.</div>'
+            : '<span class="score" style="color:' + (a.score >= S.data.threshold ? '#B07A00' : 'var(--teal-dark)') + '">' + a.score + '%</span></div>' +
+              '<div class="tr">ما سمعه الجهاز: ' + Q.esc(a.transcript) + '</div>' +
+              (errs.length ? '<ul>' + errs.map(function (t) { return '<li>' + Q.esc(t) + '</li>'; }).join('') + '</ul>' : '<div class="tr">✅ لا أخطاء مكتشفة</div>'));
         if (a.audioId) {
           var pb = document.createElement('button');
           pb.className = 'btn small';
@@ -290,7 +294,8 @@
     var log = [['التاريخ', 'الفصل', 'اسم الطالبة', 'السورة', 'الدرجة %', 'ما سمعه الجهاز', 'الأخطاء']];
     d.attempts.slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; }).forEach(function (a) {
       var s = byId[a.studentId] || { cls: '', name: a.studentId };
-      log.push([Q.formatDate(a.time), s.cls, s.name, Q.SURAHS[a.surah] ? Q.SURAHS[a.surah].name : a.surah, a.score, a.transcript, errorItems(a.errors).join(' | ')]);
+      log.push([Q.formatDate(a.time), s.cls, s.name, Q.SURAHS[a.surah] ? Q.SURAHS[a.surah].name : a.surah,
+        a.score === null ? 'استماع المعلمة' : a.score, a.transcript, errorItems(a.errors).join(' | ')]);
     });
     var date = new Date().toISOString().slice(0, 10);
     if (window.XLSX) {

@@ -355,12 +355,15 @@
     resetRecite();
     var sup = support();
     var warn = $('support-warning');
-    if (!sup.mic || !sup.speech) {
-      warn.textContent = !sup.mic
-        ? 'هذا المتصفح لا يدعم التسجيل الصوتي. افتحي الرابط في Chrome (أندرويد) أو Safari (آيفون وآيباد).'
-        : 'هذا المتصفح لا يدعم التصحيح الصوتي. افتحي الرابط في Chrome (أندرويد/الكمبيوتر) أو Safari (آيفون وآيباد).';
+    if (!sup.mic) {
+      warn.className = 'notice warn';
+      warn.textContent = 'هذا المتصفح لا يدعم التسجيل الصوتي. افتحي الرابط في Chrome (أندرويد) أو Safari (آيفون وآيباد).';
       warn.classList.remove('hidden');
       $('mic-btn').disabled = true;
+    } else if (!sup.speech) {
+      warn.className = 'notice info';
+      warn.textContent = '🎧 سجّلي تلاوتك وأرسليها، والمعلمة ستستمع لها.';
+      warn.classList.remove('hidden');
     } else {
       warn.classList.add('hidden');
     }
@@ -391,8 +394,7 @@
       timerId = setInterval(function () {
         seconds++;
         $('timer').textContent = fmt(seconds);
-        if (recorder && recorder.fatal) { stopRecording(); }
-        else if (seconds >= MAX_SECONDS) stopRecording();
+        if (seconds >= MAX_SECONDS) stopRecording();
       }, 1000);
     }).catch(function (err) {
       btn.disabled = false;
@@ -430,11 +432,18 @@
         };
       }
       var ns = $('no-speech');
-      var problem = '';
+      var problem = '', info = '';
+      res.teacherMode = false;
       if (!res.blob) problem = 'لم يُحفظ صوت في التسجيل. أعيدي التسجيل من فضلك.';
-      else if (res.fatal) problem = fatalMessage(res.fatal);
-      else if (!res.transcript) problem = 'لم يتمكن الجهاز من سماع كلمات واضحة 🙈 اقتربي من الجهاز واقرئي بصوت واضح، ثم أعيدي التسجيل.';
+      else if (!res.transcript && seconds < 5) problem = 'التسجيل قصير جدًا 🙈 اقرئي السورة كاملة ثم اضغطي إيقاف.';
+      else if (res.fatal || !res.transcript || !support().speech) {
+        // الجهاز لم يستطع التصحيح الآلي: نرسل التسجيل لتستمع له المعلمة
+        res.teacherMode = true;
+        info = '🎧 أحسنتِ! أرسلي تسجيلك، والمعلمة ستستمع له.';
+      }
+      ns.className = 'notice ' + (info ? 'info' : 'warn');
       if (problem) { ns.textContent = problem; ns.classList.remove('hidden'); $('send-btn').disabled = true; }
+      else if (info) { ns.textContent = info; ns.classList.remove('hidden'); $('send-btn').disabled = false; }
       else { ns.classList.add('hidden'); $('send-btn').disabled = false; }
     });
   }
@@ -452,12 +461,12 @@
 
   $('send-btn').addEventListener('click', function () {
     var rec = state.recording;
-    if (!rec || !rec.blob || !rec.transcript) return;
+    if (!rec || !rec.blob || (!rec.transcript && !rec.teacherMode)) return;
     var surah = Q.SURAHS[state.surah];
-    var result = Q.compareRecitation(surah.ayat, rec.transcript);
-    var errors = result.ayat.filter(function (a) { return !a.ok; }).map(function (a) {
+    var result = rec.teacherMode ? null : Q.compareRecitation(surah.ayat, rec.transcript);
+    var errors = result ? result.ayat.filter(function (a) { return !a.ok; }).map(function (a) {
       return { ayah: a.n, missingAll: a.missingAll, errors: a.errors };
-    });
+    }) : [];
     $('audio-box').classList.add('hidden');
     $('sending').classList.remove('hidden');
     hideError('recite-error');
@@ -465,7 +474,8 @@
       return Q.api('submitAttempt', {
         studentId: state.student.id,
         surah: state.surah,
-        score: result.score,
+        mode: rec.teacherMode ? 'teacher' : 'auto',
+        score: result ? result.score : null,
         transcript: rec.transcript,
         errors: errors,
         audioBase64: b64,
@@ -476,7 +486,9 @@
       state.data = d;
       state.lastResult = result;
       $('sending').classList.add('hidden');
-      renderResult(result, rec.transcript, d.surahs[state.surah].mastered, !wasMastered && d.surahs[state.surah].mastered);
+      var celebrate = !wasMastered && d.surahs[state.surah].mastered;
+      if (result) renderResult(result, rec.transcript, d.surahs[state.surah].mastered, celebrate);
+      else renderTeacherResult(d.surahs[state.surah].mastered, celebrate);
       show('result');
     }).catch(function (err) {
       $('sending').classList.add('hidden');
@@ -522,6 +534,7 @@
       $('result-sub').textContent = 'تحتاجين ' + threshold + '% أو أكثر. تدرّبي على الآيات الحمراء ثم سمّعي مرة أخرى 💪';
     }
 
+    $('ayah-card').classList.remove('hidden');
     var box = $('ayah-results');
     box.innerHTML = '';
     result.ayat.forEach(function (a, i) {
@@ -544,6 +557,17 @@
       box.appendChild(div);
     });
     $('heard-text').textContent = transcript;
+    if (celebrate) confetti(); else $('confetti').innerHTML = '';
+  }
+
+  function renderTeacherResult(mastered, celebrate) {
+    $('score-ring').innerHTML = '<div style="font-size:90px;line-height:1.6">🎧</div>';
+    $('result-crown').classList.toggle('hidden', !mastered);
+    var msg = $('result-msg');
+    msg.className = 'result-msg ' + (mastered ? 'win' : 'try');
+    msg.textContent = mastered ? '👑 أحسنتِ! سجّلتِ ' + Q.SURAHS[state.surah].name : '✅ وصل تسجيلك';
+    $('result-sub').textContent = 'المعلمة ستستمع لتلاوتك 🤍';
+    $('ayah-card').classList.add('hidden');
     if (celebrate) confetti(); else $('confetti').innerHTML = '';
   }
 
