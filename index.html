@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>قارئتي الصغيرة – منصة تسميع القرآن الكريم</title>
+  <meta name="theme-color" content="#2FA597">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌙%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- رسومات مشتركة -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="logo" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#FFF2D2" stroke="#F2B33D" stroke-width="3"/>
+        <path d="M74 24a38 38 0 1 0 22 58a32 32 0 1 1 -22 -58z" fill="#F2B33D"/>
+        <path d="M84 30l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#F2B33D"/>
+        <path d="M96 52l2 4 4 .6-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4-.6z" fill="#F7C866"/>
+        <path d="M28 30l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#F7C866"/>
+        <g transform="translate(36 70)">
+          <path d="M0 6 Q12 -2 24 6 Q36 -2 48 6 L48 30 Q36 22 24 30 Q12 22 0 30 Z" fill="#2FA597"/>
+          <path d="M24 6 L24 30" stroke="#FFF2D2" stroke-width="2"/>
+          <path d="M5 10 Q12 6 20 10 M5 15 Q12 11 20 15 M28 10 Q36 6 43 10 M28 15 Q36 11 43 15" stroke="#DFF5EF" stroke-width="1.6" fill="none"/>
+        </g>
+      </symbol>
+      <symbol id="mushaf" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="38" fill="#FFF2D2"/>
+        <path d="M12 26 Q26 16 40 26 Q54 16 68 26 L68 60 Q54 50 40 60 Q26 50 12 60 Z" fill="#2FA597" stroke="#1E7F74" stroke-width="2"/>
+        <path d="M40 26 L40 60" stroke="#FFF2D2" stroke-width="2.5"/>
+        <path d="M18 32 Q28 26 36 32 M18 39 Q28 33 36 39 M18 46 Q28 40 36 46 M44 32 Q52 26 62 32 M44 39 Q52 33 62 39 M44 46 Q52 40 62 46" stroke="#DFF5EF" stroke-width="2" fill="none"/>
+        <path d="M34 14 l2.4 4.8 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.8-3.7 5.2-.8z" fill="#F2B33D" transform="translate(6 -6)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+
+    <!-- 1. اختيار الفصل -->
+    <section id="screen-class" class="screen">
+      <header class="hero">
+        <svg class="logo"><use href="#logo"/></svg>
+        <h1>قارئتي الصغيرة</h1>
+        <p>منصة تسميع القرآن الكريم</p>
+      </header>
+      <div class="divider">✦ ☾ ✦</div>
+      <div class="card">
+        <h2 class="title">اختاري فصلك</h2>
+        <div id="class-list" class="class-grid"></div>
+        <div id="class-loading" class="loader"><div class="spin"></div>جاري التحميل...</div>
+        <div id="class-error" class="notice error hidden"></div>
+      </div>
+    </section>
+
+    <!-- 2. اختيار الاسم -->
+    <section id="screen-name" class="screen hidden">
+      <button class="back-btn" data-go="class">→ رجوع</button>
+      <div class="mini-hero"><svg><use href="#logo"/></svg><span>قارئتي الصغيرة</span></div>
+      <div class="card">
+        <h2 class="title" id="name-title">اختاري اسمك</h2>
+        <div id="name-list" class="name-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. الترحيب -->
+    <section id="screen-welcome" class="screen hidden">
+      <div class="card welcome">
+        <div class="moon">🌙</div>
+        <h2>أهلًا وسهلًا يا <span class="name" id="welcome-name"></span></h2>
+        <p>يا قارئتي الصغيرة، هيا نسمّع سورتي العصر والفيل 🌟</p>
+        <button class="btn gold block" id="welcome-go">هيا نبدأ ✨</button>
+        <div id="welcome-error" class="notice error hidden"></div>
+        <button class="not-me" id="not-me">لستِ أنتِ؟ اختاري اسمك</button>
+      </div>
+    </section>
+
+    <!-- 4. السور -->
+    <section id="screen-surahs" class="screen hidden">
+      <button class="back-btn" id="surahs-back">→ تغيير الطالبة</button>
+      <div class="mini-hero"><svg><use href="#logo"/></svg><span id="surahs-name"></span></div>
+      <div id="both-mastered" class="notice info hidden" style="text-align:center;font-size:20px">👑 ما شاء الله! أتقنتِ السورتين، أنتِ قارئة رائعة 🌟</div>
+      <div id="surah-cards"></div>
+    </section>
+
+    <!-- 5. التسميع -->
+    <section id="screen-recite" class="screen hidden">
+      <button class="back-btn" id="recite-back">→ رجوع للسور</button>
+      <div class="card">
+        <div class="recite-head">
+          <h2 id="recite-title"></h2>
+          <p class="hint" id="recite-hint">اضغطي على الميكروفون، ثم اقرئي السورة كاملة من حفظك 🎧</p>
+        </div>
+
+        <div id="support-warning" class="notice warn hidden"></div>
+
+        <div class="mic-zone" id="mic-zone">
+          <button class="mic-btn" id="mic-btn" aria-label="ابدئي التسجيل">🎤</button>
+          <div class="mic-label" id="mic-label">اضغطي لتبدئي التسجيل</div>
+          <div class="timer hidden" id="timer">0:00</div>
+          <div class="level hidden" id="level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="audio-box hidden" id="audio-box">
+          <p class="mic-label">🎧 استمعي إلى تسجيلك</p>
+          <audio id="audio-player" controls></audio>
+          <div id="no-speech" class="notice warn hidden"></div>
+          <div class="btn-row">
+            <button class="btn light" id="rerecord-btn">🔁 أعيدي التسجيل</button>
+            <button class="btn gold" id="send-btn">📤 أرسلي للتصحيح</button>
+          </div>
+        </div>
+
+        <div class="loader hidden" id="sending"><div class="spin"></div>نصحّح تلاوتك ونحفظها... انتظري قليلًا 🌟</div>
+        <div id="recite-error" class="notice error hidden"></div>
+      </div>
+
+      <div class="card" id="review-card">
+        <details id="review-details">
+          <summary style="cursor:pointer;font-size:19px;font-weight:700;color:var(--lavender-dark)">📖 أريد مراجعة السورة قبل التسميع</summary>
+          <div class="review-text" id="review-text"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. النتيجة -->
+    <section id="screen-result" class="screen hidden">
+      <div class="card result-top">
+        <div id="result-crown" class="big-crown hidden">👑</div>
+        <div class="score-ring" id="score-ring"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div id="result-sub" style="color:var(--ink-soft)"></div>
+      </div>
+      <div class="card">
+        <h3 class="title" style="font-size:22px">نتيجة كل آية</h3>
+        <div id="ayah-results"></div>
+        <details class="heard-box">
+          <summary>ماذا سمع الجهاز؟</summary>
+          <p id="heard-text"></p>
+        </details>
+        <p class="ai-note">يكتشف التصحيح الآلي الكلمات والآيات الناقصة أو المختلفة، ولا يقيّم الحركات والتجويد. المعلمة تستمع لتسجيلك أيضًا 🤍</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="again-btn">🎤 سمّعي مرة أخرى</button>
+        <button class="btn light" id="to-surahs-btn">📚 رجوع للسور</button>
+      </div>
+    </section>
+
+    <!-- 7. التدرب على آية -->
+    <section id="screen-practice" class="screen hidden">
+      <button class="back-btn" id="practice-back">→ رجوع للنتيجة</button>
+      <div class="card">
+        <h2 class="title" id="practice-title"></h2>
+        <p class="subtitle">اقرئي الآية وانظري إليها، ثم اضغطي الميكروفون واقرئيها</p>
+        <div class="review-text" id="practice-text"></div>
+        <div class="mic-zone">
+          <button class="mic-btn" id="practice-mic">🎤</button>
+          <div class="mic-label" id="practice-label">اضغطي لتقرئي الآية</div>
+        </div>
+        <div id="practice-result"></div>
+        <p class="ai-note">التدريب لا يُحفظ ولا يُحسب محاولة. للتسميع الرسمي ارجعي وسمّعي السورة كاملة.</p>
+      </div>
+    </section>
+
+    <p class="footer">🌙 قارئتي الصغيرة — بإشراف المعلمة أفنان دخيل العنزي</p>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

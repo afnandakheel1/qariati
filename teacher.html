@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>لوحة المعلمة – قارئتي الصغيرة</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌙%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .app.wide { max-width: 1200px; }
+    .login { max-width: 420px; margin: 40px auto; text-align: center; }
+    .login input, .field input, .field select, .toolbar input, .toolbar select {
+      width: 100%; font-family: inherit; font-size: 19px; padding: 12px 14px; border-radius: 14px;
+      border: 2px solid #EFE5D3; background: #fff; color: var(--ink);
+    }
+    .login input { text-align: center; margin: 10px 0 16px; direction: ltr; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 26px; color: var(--teal-dark); display: flex; align-items: center; gap: 10px; }
+    .topbar h1 svg { width: 44px; height: 44px; }
+    .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0; }
+    .chip { border-radius: 20px; padding: 14px; text-align: center; border: 2px solid; cursor: pointer; background: #fff; font-family: inherit; color: var(--ink); }
+    .chip b { display: block; font-size: 32px; line-height: 1.2; }
+    .chip.all { border-color: #EFE5D3; }
+    .chip.gold { background: var(--gold-soft); border-color: #F5D58B; }
+    .chip.red { background: var(--red-soft); border-color: #F5B9C3; }
+    .chip.gray { background: #F4F4F7; border-color: #E1E1EA; }
+    .chip.active { outline: 4px solid var(--teal); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .tab { padding: 10px 18px; border-radius: 999px; border: 2px solid #EFE5D3; background: #fff; font-family: inherit; font-size: 17px; cursor: pointer; color: var(--ink); }
+    .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .toolbar input { flex: 1; min-width: 200px; }
+    .toolbar select { width: auto; }
+    .table-wrap { overflow-x: auto; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 820px; }
+    th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #F3EAD9; }
+    th { background: #FBF5EA; font-weight: 700; position: sticky; top: 0; }
+    td.name { text-align: right; font-weight: 600; }
+    tr:hover td { background: #FFFCF6; }
+    .st { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .st.m { background: var(--gold-soft); color: #8A5A00; }
+    .st.n { background: var(--green-soft); color: var(--green); }
+    .st.z { background: #F1F1F5; color: #888; }
+    .manual-tag { font-size: 12px; color: var(--lavender-dark); display: block; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(46,58,89,.45); z-index: 40; display: flex; align-items: flex-start; justify-content: center; padding: 20px 10px; overflow-y: auto; }
+    .modal { background: var(--cream); border-radius: 26px; max-width: 820px; width: 100%; padding: 20px; position: relative; }
+    .modal .close { position: absolute; top: 10px; left: 14px; font-size: 28px; background: none; border: none; cursor: pointer; }
+    .attempt { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 10px 0; border: 2px solid #F3EAD9; }
+    .attempt .row1 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .attempt .score { font-weight: 700; font-size: 20px; }
+    .attempt .tr { font-size: 15px; color: var(--ink-soft); margin: 6px 0; }
+    .attempt ul { margin: 4px 0; font-size: 15px; }
+    .attempt audio { width: 100%; margin-top: 6px; }
+    .field { margin: 8px 0; }
+    .field label { display: block; font-weight: 700; margin-bottom: 4px; }
+    .surah-block { margin-top: 16px; }
+    .surah-block h3 { margin: 0 0 6px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="logo" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="56" fill="#FFF2D2" stroke="#F2B33D" stroke-width="3"/>
+      <path d="M74 24a38 38 0 1 0 22 58a32 32 0 1 1 -22 -58z" fill="#F2B33D"/>
+      <path d="M84 30l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#F2B33D"/>
+    </symbol>
+  </defs></svg>
+
+  <div class="app wide">
+    <!-- تسجيل الدخول -->
+    <section id="login-screen">
+      <div class="card login">
+        <div style="font-size:60px">🔐</div>
+        <h2 class="title">لوحة المعلمة</h2>
+        <p class="subtitle">قارئتي الصغيرة</p>
+        <form id="login-form">
+          <input type="password" id="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+          <button class="btn block" type="submit" id="login-btn">دخول</button>
+        </form>
+        <div id="login-error" class="notice error hidden"></div>
+      </div>
+    </section>
+
+    <!-- اللوحة -->
+    <section id="dash" class="hidden">
+      <div class="topbar">
+        <h1><svg><use href="#logo"/></svg> لوحة المعلمة — قارئتي الصغيرة</h1>
+        <div class="btn-row" style="flex:0 0 auto">
+          <button class="btn small" id="refresh-btn">🔄 تحديث</button>
+          <button class="btn small gold" id="export-btn">📊 تصدير Excel</button>
+          <button class="btn small light" id="settings-btn">⚙️ الإعدادات</button>
+          <button class="btn small light" id="logout-btn">خروج</button>
+        </div>
+      </div>
+      <div id="dash-error" class="notice error hidden"></div>
+
+      <div class="tabs" id="class-tabs"></div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="🔍 ابحثي باسم الطالبة">
+        <span id="threshold-info" style="color:var(--ink-soft)"></span>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">#</th><th rowspan="2">اسم الطالبة</th><th rowspan="2">الفصل</th>
+              <th colspan="4">📖 سورة العصر</th><th colspan="4">📖 سورة الفيل</th><th rowspan="2">التفاصيل</th>
+            </tr>
+            <tr>
+              <th>الحالة</th><th>المحاولات</th><th>آخر</th><th>أفضل</th>
+              <th>الحالة</th><th>المحاولات</th><th>آخر</th><th>أفضل</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p id="empty-msg" class="loader hidden">لا توجد طالبات بهذا التصنيف.</p>
+    </section>
+  </div>
+
+  <!-- تفاصيل الطالبة -->
+  <div class="modal-bg hidden" id="detail-modal">
+    <div class="modal">
+      <button class="close" data-close>✕</button>
+      <h2 class="title" id="detail-title" style="margin-top:0"></h2>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- الإعدادات -->
+  <div class="modal-bg hidden" id="settings-modal">
+    <div class="modal" style="max-width:460px">
+      <button class="close" data-close>✕</button>
+      <h2 class="title" style="margin-top:0">⚙️ الإعدادات</h2>
+      <div class="field">
+        <label for="threshold-input">نسبة الإتقان (%)</label>
+        <input type="number" id="threshold-input" min="1" max="100">
+        <p style="font-size:15px;color:var(--ink-soft)">تصبح الطالبة «👑 أتقنت» إذا بلغت أفضل نتيجة لها هذه النسبة أو أكثر (ما لم تغيّري حالتها يدويًا).</p>
+      </div>
+      <button class="btn block" id="save-threshold">حفظ</button>
+      <div id="settings-msg" class="notice info hidden"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>
