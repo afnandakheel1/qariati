@@ -204,6 +204,7 @@
     if (code === 'BAD_PASSWORD') return 'كلمة المرور غير صحيحة.';
     if (code === 'SESSION_EXPIRED') return 'انتهت الجلسة، سجّلي الدخول مرة أخرى.';
     if (code === 'UNKNOWN_STUDENT') return 'لم نجد هذه الطالبة في القائمة.';
+    if (code === 'NOT_FOUND') return 'هذا التسميع محذوف مسبقًا.';
     if (code === 'AbortError' || /abort/i.test(code)) return 'استغرق الاتصال وقتًا طويلًا. تأكدي من الإنترنت وحاولي مرة أخرى.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(code)) return 'تعذّر الاتصال بالإنترنت. تأكدي من الشبكة وحاولي مرة أخرى.';
     return 'حدث خطأ غير متوقع (' + code + '). حاولي مرة أخرى.';

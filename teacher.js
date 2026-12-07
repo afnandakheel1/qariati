@@ -211,11 +211,41 @@
           pb.addEventListener('click', function () { playAudio(a, div, pb); });
           div.appendChild(pb);
         }
+        div.appendChild(deleteButton(a, div, id));
         block.appendChild(div);
       });
       body.appendChild(block);
     });
     $('detail-modal').classList.remove('hidden');
+  }
+
+  // زر حذف التسميع: يحتاج ضغطتين للتأكيد
+  function deleteButton(a, div, studentId) {
+    var del = document.createElement('button');
+    var label = '🗑️ حذف هذا التسميع';
+    del.className = 'btn small light';
+    del.style.margin = '6px';
+    del.textContent = label;
+    var armed = false, timer = null;
+    function reset() { armed = false; del.textContent = label; del.className = 'btn small light'; }
+    del.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        del.className = 'btn small pink';
+        del.textContent = '⚠️ اضغطي مرة أخرى لتأكيد الحذف';
+        timer = setTimeout(reset, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      del.disabled = true;
+      del.textContent = '⏳ جاري الحذف...';
+      call('deleteAttempt', { attemptId: a.id }).then(function () {
+        return load();
+      }).then(function () { openDetail(studentId); }).catch(function (e) {
+        del.disabled = false; reset(); alertBox(div, e);
+      });
+    });
+    return del;
   }
 
   function alertBox(parent, e) {
