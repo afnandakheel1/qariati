@@ -292,14 +292,15 @@
     var both = true;
     Q.SURAH_ORDER.forEach(function (k) {
       var info = d.surahs[k], surah = Q.SURAHS[k];
-      if (!info.mastered) both = false;
+      var done = info.attempts > 0;   // للطالبة: كل من سمّعت تظهر متقنة
+      if (!done) both = false;
       var card = document.createElement('div');
       card.className = 'card surah-card ' + k;
       card.innerHTML =
-        (info.mastered ? '<div class="crown-float">👑</div>' : '') +
+        (done ? '<div class="crown-float">👑</div>' : '') +
         '<div class="top"><svg class="mushaf"><use href="#mushaf"/></svg><div>' +
         '<h3>📖 ' + Q.esc(surah.name) + '</h3><div class="meta">' + surah.ayat.length + ' آيات</div></div></div>' +
-        '<span class="status-badge ' + (info.mastered ? 'mastered">👑 تم الإتقان' : 'notyet">🌱 لم تتقن بعد') + '</span>' +
+        '<span class="status-badge ' + (done ? 'mastered">👑 تم الإتقان' : 'notyet">🎤 جاهزة للتسميع') + '</span>' +
         '<div class="stats">' +
         '<div class="stat"><b>' + info.attempts + '</b><span>عدد مرات التسميع</span></div>' +
         '</div>';
@@ -484,9 +485,8 @@
       state.data = d;
       state.lastResult = result;
       $('sending').classList.add('hidden');
-      var celebrate = !wasMastered && d.surahs[state.surah].mastered;
-      if (result) renderResult(result, rec.transcript, d.surahs[state.surah].mastered, celebrate);
-      else renderTeacherResult(d.surahs[state.surah].mastered, celebrate);
+      if (result) renderResult(result, rec.transcript, true, true);
+      else renderTeacherResult(true, true);
       show('result');
     }).catch(function (err) {
       $('sending').classList.add('hidden');
@@ -527,7 +527,7 @@
     if (mastered) {
       msg.className = 'result-msg win';
       msg.textContent = '👑 تم الإتقان';
-      $('result-sub').textContent = perfect ? 'تلاوة كاملة بلا أخطاء، بارك الله فيكِ 🌟' : 'أحسنتِ! راجعي الملاحظات لتكون تلاوتك كاملة 🌟';
+      $('result-sub').textContent = perfect ? 'تلاوة كاملة بلا أخطاء، بارك الله فيكِ 🌟' : 'أحسنتِ! انتبهي للملاحظات في الأسفل لتكون تلاوتك أجمل 🌟';
     } else {
       msg.className = 'result-msg try';
       msg.textContent = '🌱 لم تتقني السورة بعد';
@@ -539,12 +539,12 @@
     box.innerHTML = '';
     result.ayat.forEach(function (a, i) {
       var div = document.createElement('div');
-      div.className = 'ayah-result ' + (a.ok ? 'ok' : 'bad');
+      div.className = 'ayah-result ' + (a.ok ? 'ok' : 'tip');
       if (a.ok) {
         div.innerHTML = '<div class="head">✅ الآية ' + a.n + ' صحيحة</div>';
       } else {
         var items = a.missingAll ? ['لم تقرئي هذه الآية'] : a.errors.map(errorLine);
-        div.innerHTML = '<div class="head">❌ الآية ' + a.n + ' تحتاج إعادة</div>' +
+        div.innerHTML = '<div class="head">💡 انتبهي في الآية ' + a.n + '</div>' +
           '<ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
           '<div style="font-size:16px;color:var(--ink-soft)">الآية الصحيحة:</div>' +
           '<div class="correct">' + ayahWordsHtml(result, i) + ' <span class="ayah-num">' + a.n + '</span></div>';

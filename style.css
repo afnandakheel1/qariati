@@ -201,6 +201,7 @@ button { font-family: inherit; }
 .ayah-result { border-radius: 20px; padding: 14px 16px; margin: 12px 0; border: 2px solid; }
 .ayah-result.ok { background: var(--green-soft); border-color: #BDE6CB; }
 .ayah-result.bad { background: var(--red-soft); border-color: #F5B9C3; }
+.ayah-result.tip { background: var(--gold-soft); border-color: #F5D58B; }
 .ayah-result .head { font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 8px; }
 .ayah-result ul { margin: 8px 0; padding-inline-start: 22px; font-size: 18px; }
 .ayah-result .correct { font-family: var(--quran-font); font-size: 26px; line-height: 2; background: #fff; border-radius: 14px; padding: 6px 12px; margin: 8px 0; text-align: center; }
